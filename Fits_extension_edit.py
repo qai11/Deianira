@@ -26,8 +26,9 @@ if star_name == None:
     star_name = input('Enter the name of the star: ')
 
 '''For opening the data and showing the arrangement of the headers'''
-
-path = '/home/users/qai11/Documents/megara_pipeline/REDUCED_DATA/' + star_name +'/'
+reduced_data = '/home/users/qai11/Documents/megara_pipeline/REDUCED_DATA/'
+post_reduced_data = '/home/users/qai11/Documents/Fixed_fits_files/'
+path = reduced_data + star_name +'/'
 
 
 # Find all files in the path that match the pattern *_reduced.fits
@@ -160,7 +161,7 @@ for file in reduced_files:
             column_list[i] = smooth_order
         except:
             None      
-   
+
 #%%
     # Concatenate all arrays into one long array
     long_array = np.concatenate(column_list)
@@ -210,12 +211,13 @@ for file in reduced_files:
 
     # Add the new table HDU to the HDUList (This is for adding the table into he secondary header)
     new_hdul.append(new_table_hdu)
+    save_folder = post_reduced_data + star_name
     try:
-        new_folder = os.mkdir('/home/users/qai11/Documents/Fixed_fits_files/' + star_name)
+        new_folder = os.mkdir(save_folder)
     except:
         None
     '''Location to save the file'''
-    split_file_name = '/home/users/qai11/Documents/Fixed_fits_files/' + star_name + '/' + file[-12:-4] + '.fits'
+    split_file_name = save_folder + '/' + file[-12:-4] + '.fits'
 
     # Add information to the primary HDU header from the .mat file
     new_hdul[0].header.set('KEYWORD', 'VALUE', 'Comment')
