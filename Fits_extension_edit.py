@@ -76,18 +76,18 @@ for file in reduced_files:
         padded_arrays.append(padded_array)
         #%%
         # Extract the names from the .mats for headers later
-        names = [key for key in j_data.dtype.names]
+        # names = [key for key in j_data.dtype.names]
 
-        # Create an empty dictionary to store the arrays along with their names
-        arrays_with_names = {}
+        # # Create an empty dictionary to store the arrays along with their names
+        # arrays_with_names = {}
 
-        # Iterate over the padded arrays and their corresponding names
-        for array, name in zip(padded_arrays[94:], names[94:]):
-            # Add the array as a value to the dictionary with the name as the key
-            arrays_with_names[name] = array
+        # # Iterate over the padded arrays and their corresponding names
+        # for array, name in zip(padded_arrays[94:], names[94:]):
+        #     # Add the array as a value to the dictionary with the name as the key
+        #     arrays_with_names[name] = array
 
-        # Convert the dictionary to a pandas DataFrame
-        df = pd.DataFrame.from_dict(arrays_with_names)
+        # # Convert the dictionary to a pandas DataFrame
+        # df = pd.DataFrame.from_dict(arrays_with_names)
 #%%
     # Concatenate the padded arrays along axis 1
     concatenated_data = np.concatenate(padded_arrays[0:94], axis=1)
@@ -104,7 +104,7 @@ for file in reduced_files:
             # Combine the first and second columns into a single array
             combined_columns = np.column_stack((first_column, second_column)) 
             column_list.append(combined_columns)
-     
+    
     #Takes the column list, find where the spectra overlap and cut them both in between.
     for i, order in enumerate(column_list):
         try:
