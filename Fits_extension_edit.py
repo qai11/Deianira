@@ -26,8 +26,9 @@ if star_name == None:
     star_name = input('Enter the name of the star: ')
 
 '''For opening the data and showing the arrangement of the headers'''
-
-path = '/home/users/qai11/Documents/megara_pipeline/REDUCED_DATA/' + star_name +'/'
+reduced_data = '/home/users/qai11/Documents/megara_pipeline/REDUCED_DATA/'
+post_reduced_data = '/home/users/qai11/Documents/Fixed_fits_files/'
+path = reduced_data + star_name +'/'
 
 
 # Find all files in the path that match the pattern *_reduced.fits
@@ -76,15 +77,15 @@ for file in reduced_files:
         padded_arrays.append(padded_array)
         #%%
         # Extract the names from the .mats for headers later
-        names = [key for key in j_data.dtype.names]
+        # names = [key for key in j_data.dtype.names]
 
-        # Create an empty dictionary to store the arrays along with their names
-        arrays_with_names = {}
+        # # Create an empty dictionary to store the arrays along with their names
+        # arrays_with_names = {}
 
-        # Iterate over the padded arrays and their corresponding names
-        for array, name in zip(padded_arrays[94:], names[94:]):
-            # Add the array as a value to the dictionary with the name as the key
-            arrays_with_names[name] = array
+        # # Iterate over the padded arrays and their corresponding names
+        # for array, name in zip(padded_arrays[94:], names[94:]):
+        #     # Add the array as a value to the dictionary with the name as the key
+        #     arrays_with_names[name] = array
 
         # Convert the dictionary to a pandas DataFrame
         df = pd.DataFrame.from_dict(arrays_with_names,orient='columns')
@@ -107,7 +108,7 @@ for file in reduced_files:
             # Combine the first and second columns into a single array
             combined_columns = np.column_stack((first_column, second_column)) 
             column_list.append(combined_columns)
-     
+    
     #Takes the column list, find where the spectra overlap and cut them both in between.
     for i, order in enumerate(column_list):
         try:
@@ -163,7 +164,7 @@ for file in reduced_files:
             column_list[i] = smooth_order
         except:
             None      
-   
+
 #%%
     # Concatenate all arrays into one long array
     long_array = np.concatenate(column_list)
@@ -213,12 +214,13 @@ for file in reduced_files:
 
     # Add the new table HDU to the HDUList (This is for adding the table into he secondary header)
     new_hdul.append(new_table_hdu)
+    save_folder = post_reduced_data + star_name
     try:
-        new_folder = os.mkdir('/home/users/qai11/Documents/Fixed_fits_files/' + star_name)
+        new_folder = os.mkdir(save_folder)
     except:
         None
     '''Location to save the file'''
-    split_file_name = '/home/users/qai11/Documents/Fixed_fits_files/' + star_name + '/' + file[-12:-4] + '.fits'
+    split_file_name = save_folder + '/' + file[-12:-4] + '.fits'
 
     # Add information to the primary HDU header from the .mat file
     new_hdul[0].header.set('KEYWORD', 'VALUE', 'Comment')
