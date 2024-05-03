@@ -77,24 +77,16 @@ for file in reduced_files:
         padded_arrays.append(padded_array)
 
         # Extract the names from the .mats for headers later
-        # names = [key for key in j_data.dtype.names]
+        names = [key for key in j_data.dtype.names]
 
-        # # Create an empty dictionary to store the arrays along with their names
-        # arrays_with_names = {}
+        #Create an empty dictionary to store the arrays along with their names
+        arrays_with_names = {}
 
-<<<<<<< HEAD
-        # # Iterate over the padded arrays and their corresponding names
-        # for array, name in zip(padded_arrays[94:], names[94:]):
-        #     # Add the array as a value to the dictionary with the name as the key
-        #     arrays_with_names[name] = array
-=======
         # Iterate over the padded arrays and their corresponding names
         for array, name in zip(padded_arrays[94:], names[94:]):
             # Add the array as a value to the dictionary with the name as the key
             arrays_with_names[name] = array
         
->>>>>>> aed8b56 (Updated primary header)
-
     # Concatenate the padded arrays along axis 1
     concatenated_data = np.concatenate(padded_arrays[0:94], axis=1)
 
@@ -166,13 +158,8 @@ for file in reduced_files:
             column_list[i] = smooth_order
         except:
             None      
-<<<<<<< HEAD
-
-#%%
-=======
    
 
->>>>>>> aed8b56 (Updated primary header)
     # Concatenate all arrays into one long array
     long_array = np.concatenate(column_list)
     
@@ -221,77 +208,77 @@ for file in reduced_files:
         new_hdul[0].header.set('JD',arrays_with_names['jd'].ravel()[0].item(),'Julian Date')
     except:
         #print("An error occurred while setting 'JD' header keyword.")
-        continue
+        None
     try:
         new_hdul[0].header.set('SNR',arrays_with_names['signal_to_noise'].ravel()[0].item(),'Signal to Noise Ratio')
     except:
         #print("An error occurred while setting 'signal_to_noise' header keyword.")
-        continue
+        None
     try:
         new_hdul[0].header.set('starname',arrays_with_names['starname'].ravel()[0].item(),'Name of the star')
     except:
         #print("An error occurred while setting 'starname' header keyword.")
-        continue
+        None
     try:
         new_hdul[0].header.set('FWMT',arrays_with_names['FWMT'].ravel()[0].item(),'Flux Weighted Mean Time')
     except:
         #print("An error occurred while setting 'FWMT' header keyword.")
-        continue
+        None
     try:
         new_hdul[0].header.set('counts',arrays_with_names['counts'].ravel()[0].item(),'Counts')
     except:
         #print("An error occurred while setting 'counts' header keyword.")
-        continue
+        None
     try:
         new_hdul[0].header.set('fibre',arrays_with_names['fibre'].ravel()[0].item(),'Fibre')
     except:
         #print("An error occurred while setting 'fibre' header keyword.")
-        continue
+        None
     try:
         new_hdul[0].header.set('exptime',arrays_with_names['exptime'].ravel()[0].item(),'Exposure Time in seconds')
     except:
         #print("An error occurred while setting 'exptime' header keyword.")
-        continue
+        None
     try:
         new_hdul[0].header.set('exptype',arrays_with_names['exptype'].ravel()[0].item(),'Exposure Type')
     except:
         #print("An error occurred while setting 'exptype' header keyword.")
-        continue
+        None
     try:
         new_hdul[0].header.set('expdate',arrays_with_names['expdate'].ravel()[0].item()[1:-1],'Exposure Date yyyy-mm-dd')
     except:
         #print("An error occurred while setting 'expdate' header keyword.")
-        continue
+        None
     try:
         new_hdul[0].header.set('recstart',arrays_with_names['rec_start'].ravel()[0].item(),'Recorded Start time')
     except:
         #print("An error occurred while setting 'rec_start' header keyword.")
-        continue
+        None
     try:
         new_hdul[0].header.set('utc_mid',arrays_with_names['midtime_utc'].ravel()[0].item()[1:-1],'Midtime of exposure in UTC')
     except:
         #print("An error occurred while setting 'midtime_utc' header keyword.")
-        continue
+        None
     try:
         new_hdul[0].header.set('tt_mid',arrays_with_names['midtime_tt'].ravel()[0].item()[1:-1],'Midtime of exposure in Terrestrial Time')
     except:
         #print("An error occurred while setting 'midtime_tt' header keyword.")
-        continue
+        None
     try:
         new_hdul[0].header.set('sname',arrays_with_names['sname'].ravel()[0].item(),'Name of the observation')
     except:
         #print("An error occurred while setting 'sname' header keyword.")
-        continue
+        None
     try:
         new_hdul[0].header.set('bluechop',arrays_with_names['blue_data_chop'].ravel()[0].item(),'Blue Data Chop')
     except:
         #print("An error occurred while setting 'blue_data_chop' header keyword.")
-        continue
+        None
     try:
         new_hdul[0].header.set('bcorr',arrays_with_names['bcorr'].ravel()[0].item(),'Barycentric Correction in km/s')
     except:
         #print("An error occurred while setting 'bcorr' header keyword.")
-        continue
+        None
 
     '''Creating the secondary header datatable'''
     # Create a new table HDU with columns 'col1' and 'col2' to hold the array data
@@ -303,11 +290,8 @@ for file in reduced_files:
 
     # Add the new table HDU to the HDUList (This is for adding the table into he secondary header)
     new_hdul.append(new_table_hdu)
-<<<<<<< HEAD
-    save_folder = post_reduced_data + star_name
-=======
     '''Try and make a directory for them to be saved in'''
->>>>>>> aed8b56 (Updated primary header)
+    save_folder = post_reduced_data + star_name + '/'
     try:
         new_folder = os.mkdir(save_folder)
     except:
