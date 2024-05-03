@@ -75,27 +75,29 @@ for file in reduced_files:
         pad_length = max_length - array.shape[1]
         padded_array = np.pad(array, ((0, 0), (0, pad_length)), mode='constant')
         padded_arrays.append(padded_array)
-        #%%
+
         # Extract the names from the .mats for headers later
         # names = [key for key in j_data.dtype.names]
 
         # # Create an empty dictionary to store the arrays along with their names
         # arrays_with_names = {}
 
+<<<<<<< HEAD
         # # Iterate over the padded arrays and their corresponding names
         # for array, name in zip(padded_arrays[94:], names[94:]):
         #     # Add the array as a value to the dictionary with the name as the key
         #     arrays_with_names[name] = array
+=======
+        # Iterate over the padded arrays and their corresponding names
+        for array, name in zip(padded_arrays[94:], names[94:]):
+            # Add the array as a value to the dictionary with the name as the key
+            arrays_with_names[name] = array
+        
+>>>>>>> aed8b56 (Updated primary header)
 
-        # Convert the dictionary to a pandas DataFrame
-        df = pd.DataFrame.from_dict(arrays_with_names,orient='columns')
-        
-        print('bananas')
-        
-#%%
     # Concatenate the padded arrays along axis 1
     concatenated_data = np.concatenate(padded_arrays[0:94], axis=1)
-#%%
+
     '''Puts the padded arrays (matlab data in a cube form) into two columns per cell'''
     column_list = []
     for i in range(10,15):
@@ -164,8 +166,13 @@ for file in reduced_files:
             column_list[i] = smooth_order
         except:
             None      
+<<<<<<< HEAD
 
 #%%
+=======
+   
+
+>>>>>>> aed8b56 (Updated primary header)
     # Concatenate all arrays into one long array
     long_array = np.concatenate(column_list)
     
@@ -204,7 +211,89 @@ for file in reduced_files:
 
             # Convert the list of corrected wavelengths to a NumPy array
             corrected_long_array = corrected_long_array.T
-#%%                
+               
+    '''create the fits files'''
+    
+    '''Create the primary extention header'''
+    # Add information to the primary HDU header from the .mat file
+    #new_hdul[0].header.set('KEYWORD', 'VALUE', 'Comment')
+    try:
+        new_hdul[0].header.set('JD',arrays_with_names['jd'].ravel()[0].item(),'Julian Date')
+    except:
+        #print("An error occurred while setting 'JD' header keyword.")
+        continue
+    try:
+        new_hdul[0].header.set('SNR',arrays_with_names['signal_to_noise'].ravel()[0].item(),'Signal to Noise Ratio')
+    except:
+        #print("An error occurred while setting 'signal_to_noise' header keyword.")
+        continue
+    try:
+        new_hdul[0].header.set('starname',arrays_with_names['starname'].ravel()[0].item(),'Name of the star')
+    except:
+        #print("An error occurred while setting 'starname' header keyword.")
+        continue
+    try:
+        new_hdul[0].header.set('FWMT',arrays_with_names['FWMT'].ravel()[0].item(),'Flux Weighted Mean Time')
+    except:
+        #print("An error occurred while setting 'FWMT' header keyword.")
+        continue
+    try:
+        new_hdul[0].header.set('counts',arrays_with_names['counts'].ravel()[0].item(),'Counts')
+    except:
+        #print("An error occurred while setting 'counts' header keyword.")
+        continue
+    try:
+        new_hdul[0].header.set('fibre',arrays_with_names['fibre'].ravel()[0].item(),'Fibre')
+    except:
+        #print("An error occurred while setting 'fibre' header keyword.")
+        continue
+    try:
+        new_hdul[0].header.set('exptime',arrays_with_names['exptime'].ravel()[0].item(),'Exposure Time in seconds')
+    except:
+        #print("An error occurred while setting 'exptime' header keyword.")
+        continue
+    try:
+        new_hdul[0].header.set('exptype',arrays_with_names['exptype'].ravel()[0].item(),'Exposure Type')
+    except:
+        #print("An error occurred while setting 'exptype' header keyword.")
+        continue
+    try:
+        new_hdul[0].header.set('expdate',arrays_with_names['expdate'].ravel()[0].item()[1:-1],'Exposure Date yyyy-mm-dd')
+    except:
+        #print("An error occurred while setting 'expdate' header keyword.")
+        continue
+    try:
+        new_hdul[0].header.set('recstart',arrays_with_names['rec_start'].ravel()[0].item(),'Recorded Start time')
+    except:
+        #print("An error occurred while setting 'rec_start' header keyword.")
+        continue
+    try:
+        new_hdul[0].header.set('utc_mid',arrays_with_names['midtime_utc'].ravel()[0].item()[1:-1],'Midtime of exposure in UTC')
+    except:
+        #print("An error occurred while setting 'midtime_utc' header keyword.")
+        continue
+    try:
+        new_hdul[0].header.set('tt_mid',arrays_with_names['midtime_tt'].ravel()[0].item()[1:-1],'Midtime of exposure in Terrestrial Time')
+    except:
+        #print("An error occurred while setting 'midtime_tt' header keyword.")
+        continue
+    try:
+        new_hdul[0].header.set('sname',arrays_with_names['sname'].ravel()[0].item(),'Name of the observation')
+    except:
+        #print("An error occurred while setting 'sname' header keyword.")
+        continue
+    try:
+        new_hdul[0].header.set('bluechop',arrays_with_names['blue_data_chop'].ravel()[0].item(),'Blue Data Chop')
+    except:
+        #print("An error occurred while setting 'blue_data_chop' header keyword.")
+        continue
+    try:
+        new_hdul[0].header.set('bcorr',arrays_with_names['bcorr'].ravel()[0].item(),'Barycentric Correction in km/s')
+    except:
+        #print("An error occurred while setting 'bcorr' header keyword.")
+        continue
+
+    '''Creating the secondary header datatable'''
     # Create a new table HDU with columns 'col1' and 'col2' to hold the array data
     cols = []
     cols.append(fits.Column(name='wave', format='D', array=corrected_long_array/10))
@@ -214,7 +303,11 @@ for file in reduced_files:
 
     # Add the new table HDU to the HDUList (This is for adding the table into he secondary header)
     new_hdul.append(new_table_hdu)
+<<<<<<< HEAD
     save_folder = post_reduced_data + star_name
+=======
+    '''Try and make a directory for them to be saved in'''
+>>>>>>> aed8b56 (Updated primary header)
     try:
         new_folder = os.mkdir(save_folder)
     except:
@@ -222,26 +315,8 @@ for file in reduced_files:
     '''Location to save the file'''
     split_file_name = save_folder + '/' + file[-12:-4] + '.fits'
 
-    # Add information to the primary HDU header from the .mat file
-    new_hdul[0].header.set('KEYWORD', 'VALUE', 'Comment')
-    
-    new_hdul[0].header.set('JD',arrays_with_names[0]['array'][0][0][0][0],'Julian Date')
-    new_hdul[0].header.set('signal_to_noise',arrays_with_names[1]['array'][0][0][0][0],'Signal to Noise Ratio')
-    
-    
-    new_hdul[0].header.set('OBJECT', star_name, 'Name of the object')
-    new_hdul[0].header.set('RA', padded_array[-3], 'Right Ascension')
-    new_hdul[0].header.set('DEC', padded_array[-2], 'Declination')
-    new_hdul[0].header.set('DATE-OBS', padded_array[-11], 'Date of observation')
-    new_hdul[0].header.set('EXPTIME', padded_array[-10], 'Exposure time')
-    new_hdul[0].header.set('AIRMASS', padded_array[-9], 'Airmass')
-    
-    
-
-    # You can add multiple keywords by calling the `set` method multiple times.
-
     '''Write to file'''
-    #new_hdul.writeto(split_file_name,overwrite=True)
+    new_hdul.writeto(split_file_name,overwrite=True)
 
-    #new_hdul.close()
+    new_hdul.close()
     # %%
