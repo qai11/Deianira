@@ -87,7 +87,10 @@ for file in reduced_files:
             arrays_with_names[name] = array
 
         # Convert the dictionary to a pandas DataFrame
-        df = pd.DataFrame.from_dict(arrays_with_names)
+        df = pd.DataFrame.from_dict(arrays_with_names,orient='columns')
+        
+        print('bananas')
+        
 #%%
     # Concatenate the padded arrays along axis 1
     concatenated_data = np.concatenate(padded_arrays[0:94], axis=1)
