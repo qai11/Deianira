@@ -17,17 +17,25 @@ from Barycentric_correction_iSpec import calculate_barycentric_velocity_correcti
 import matplotlib.pyplot as plt
 import pandas as pd
 #%%
-'''For opening the data and showing the arrangement of the headers'''
 
 # current_path = os.path.dirname(os.path.abspath(__file__))
 
+'''For opening the data and showing the arrangement of the headers'''
+
+#Checks if the star name is already defined
 star_name = 'hd_100407'
 if star_name == None:
     star_name = input('Enter the name of the star: ')
-
-'''For opening the data and showing the arrangement of the headers'''
+    
+#Checks if the reduced data path is already defined    
 reduced_data = '/home/users/qai11/Documents/megara_pipeline/REDUCED_DATA/'
+if reduced_data == None:
+    reduced_data = input('Enter the path to the reduced data: ')
+
+#Checks if the post reduced data path is already defined
 post_reduced_data = '/home/users/qai11/Documents/Fixed_fits_files/'
+if post_reduced_data == None:
+    post_reduced_data = input('Enter the path to the reduced data: ')
 path = reduced_data + star_name +'/'
 
 
@@ -172,113 +180,62 @@ for file in reduced_files:
 
         # Convert the list of corrected wavelengths to a NumPy array
         corrected_long_array = corrected_long_array.T  
-    else:  
-        """Do barycentric correction!!"""
-        if not padded_arrays[-1]:
-            'Calls Barycentric correction calculation if not in the .mat file'             
-            datetime = [padded_arrays[-11][0][0][0][0]]
-            # ra = padded_arrays[-3][0][0][0]
-            # dec = padded_arrays[-2][0][0][0]
-            coordinates = [j for k in [[float(x) for x in ra.split()], [float(x) for x in dec.split()]] for j in k] #this prob wont work check later lol
-            barycorr = calculate_barycentric_velocity_correction(datetime, coordinates, deq=0)
-            print(barycorr)
-            c_light = 299792  # Speed of light in km/s
-            d_lambda = barycorr * (long_array[:, 0] / c_light)
-            corrected_long_array = long_array[:, 0] + d_lambda
+    elif not arrays_with_names['bcorr'].ravel()[0].item():
+        'Calls Barycentric correction calculation if not in the .mat file'             
+        datetime = [arrays_with_names['expdate'].ravel()[0].item()]
+        ra = arrays_with_names['RA_j2000'].ravel()[0].item()
+        dec = arrays_with_names['DEC_j2000'].ravel()[0].item()
+        coordinates = [j for k in [[float(x) for x in ra.split()], [float(x) for x in dec.split()]] for j in k] #this prob wont work check later lol
+        barycorr = calculate_barycentric_velocity_correction(datetime, coordinates, deq=0)
+        print(barycorr)
+        c_light = 299792  # Speed of light in km/s
+        d_lambda = barycorr * (long_array[:, 0] / c_light)
+        corrected_long_array = long_array[:, 0] + d_lambda
 
-            # Convert the list of corrected wavelengths to a NumPy array
-            corrected_long_array = corrected_long_array.T
-        else:
-            """If the barycentric correction is in the .mat file, use that."""
-            #Find and add in the barycentric correction into the dataset
-            c_light = 299792  # Speed of light in km/s
-            barycorr = float(padded_arrays[-1])  # Barycentric correction in km/s
-            d_lambda = barycorr * (long_array[:, 0] / c_light)
-            corrected_long_array = long_array[:, 0] + d_lambda
+        # Convert the list of corrected wavelengths to a NumPy array
+        corrected_long_array = corrected_long_array.T
+    else:
+        """If the barycentric correction is in the .mat file, use that."""
+        #Find and add in the barycentric correction into the dataset
+        c_light = 299792  # Speed of light in km/s
+        barycorr = arrays_with_names['bcorr'].ravel()[0].item()  # Barycentric correction in km/s
+        d_lambda = barycorr * (long_array[:, 0] / c_light)
+        corrected_long_array = long_array[:, 0] + d_lambda
 
-            # Convert the list of corrected wavelengths to a NumPy array
-            corrected_long_array = corrected_long_array.T
-               
+        # Convert the list of corrected wavelengths to a NumPy array
+        corrected_long_array = corrected_long_array.T
+            
     '''create the fits files'''
     
     '''Create the primary extention header'''
-    # Add information to the primary HDU header from the .mat file
-    #new_hdul[0].header.set('KEYWORD', 'VALUE', 'Comment')
-    try:
-        new_hdul[0].header.set('JD',arrays_with_names['jd'].ravel()[0].item(),'Julian Date')
-    except:
-        #print("An error occurred while setting 'JD' header keyword.")
-        None
-    try:
-        new_hdul[0].header.set('SNR',arrays_with_names['signal_to_noise'].ravel()[0].item(),'Signal to Noise Ratio')
-    except:
-        #print("An error occurred while setting 'signal_to_noise' header keyword.")
-        None
-    try:
-        new_hdul[0].header.set('starname',arrays_with_names['starname'].ravel()[0].item(),'Name of the star')
-    except:
-        #print("An error occurred while setting 'starname' header keyword.")
-        None
-    try:
-        new_hdul[0].header.set('FWMT',arrays_with_names['FWMT'].ravel()[0].item(),'Flux Weighted Mean Time')
-    except:
-        #print("An error occurred while setting 'FWMT' header keyword.")
-        None
-    try:
-        new_hdul[0].header.set('counts',arrays_with_names['counts'].ravel()[0].item(),'Counts')
-    except:
-        #print("An error occurred while setting 'counts' header keyword.")
-        None
-    try:
-        new_hdul[0].header.set('fibre',arrays_with_names['fibre'].ravel()[0].item(),'Fibre')
-    except:
-        #print("An error occurred while setting 'fibre' header keyword.")
-        None
-    try:
-        new_hdul[0].header.set('exptime',arrays_with_names['exptime'].ravel()[0].item(),'Exposure Time in seconds')
-    except:
-        #print("An error occurred while setting 'exptime' header keyword.")
-        None
-    try:
-        new_hdul[0].header.set('exptype',arrays_with_names['exptype'].ravel()[0].item(),'Exposure Type')
-    except:
-        #print("An error occurred while setting 'exptype' header keyword.")
-        None
-    try:
-        new_hdul[0].header.set('expdate',arrays_with_names['expdate'].ravel()[0].item()[1:-1],'Exposure Date yyyy-mm-dd')
-    except:
-        #print("An error occurred while setting 'expdate' header keyword.")
-        None
-    try:
-        new_hdul[0].header.set('recstart',arrays_with_names['rec_start'].ravel()[0].item(),'Recorded Start time')
-    except:
-        #print("An error occurred while setting 'rec_start' header keyword.")
-        None
-    try:
-        new_hdul[0].header.set('utc_mid',arrays_with_names['midtime_utc'].ravel()[0].item()[1:-1],'Midtime of exposure in UTC')
-    except:
-        #print("An error occurred while setting 'midtime_utc' header keyword.")
-        None
-    try:
-        new_hdul[0].header.set('tt_mid',arrays_with_names['midtime_tt'].ravel()[0].item()[1:-1],'Midtime of exposure in Terrestrial Time')
-    except:
-        #print("An error occurred while setting 'midtime_tt' header keyword.")
-        None
-    try:
-        new_hdul[0].header.set('sname',arrays_with_names['sname'].ravel()[0].item(),'Name of the observation')
-    except:
-        #print("An error occurred while setting 'sname' header keyword.")
-        None
-    try:
-        new_hdul[0].header.set('bluechop',arrays_with_names['blue_data_chop'].ravel()[0].item(),'Blue Data Chop')
-    except:
-        #print("An error occurred while setting 'blue_data_chop' header keyword.")
-        None
-    try:
-        new_hdul[0].header.set('bcorr',arrays_with_names['bcorr'].ravel()[0].item(),'Barycentric Correction in km/s')
-    except:
-        #print("An error occurred while setting 'bcorr' header keyword.")
-        None
+    header_keywords = {
+        'JD': ('jd', 'Julian Date'),
+        'SNR': ('signal_to_noise', 'Signal-to-Noise Ratio'),
+        'OBJECT': ('starname', 'Star Name'),
+        'FWMT': ('FWMT', 'Flux Weighted Mean Time'),
+        'HERCFTC': ('counts', 'Flux meter total counts'),
+        'FIBRE': ('fibre', 'HERCULES fibre position'),
+        'EXPTIME': ('exptime', 'Exposure Time in seconds'),
+        'HERCEXPT': ('exptype', 'Exposure Type'),
+        'DATE-OBS': ('expdate', 'Exposure Date yyyy-mm-dd'),
+        'TIME-OBS': ('rec_start', 'Recorded Start Time in UTC hh:mm:ss.s'), 
+        'MIDPOINT': ('midtime_utc','Midtime of exposure in UTC hh:mm:ss.sss'),
+        'MIDTT': ('midtime_tt','Midtime of exposure in Terrestrial Time hh:mm:ss.sss'),
+        'FILENAME': ('sname','File name'),
+        'OBJCTRA': ('RA_j2000', 'Right Ascension (J2000) hh:mm:ss.s'),
+        'OBJCTDEC': ('DEC_j2000', 'Declination (J2000) dd:mm:ss'),
+        'BLUECHOP': ('blue_data_chop', 'Blue Data Chop'),
+        'BCORR': ('bcorr', 'Barycentric Correction in km/s')
+    }
+    
+    for keyword, name in header_keywords.items():
+        try:
+            value = arrays_with_names[name].ravel()[0].item()
+            if keyword == 'expdate' or keyword == 'utc_mid' or keyword == 'tt_mid':
+                value = value[1:-1]
+            new_hdul[0].header.set(keyword, value)
+        except:
+            None
 
     '''Creating the secondary header datatable'''
     # Create a new table HDU with columns 'col1' and 'col2' to hold the array data
