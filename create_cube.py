@@ -44,8 +44,8 @@ def create_cube(file, j_data, max_length):
     
     '''Puts the padded arrays (matlab data in a cube form) into two columns per cell'''
     column_list = []
-    for i in range(10,15):
-    # for i in range(len(padded_arrays[0:94])):#this should be 94 when running fully
+    # for i in range(10,15):
+    for i in range(94):#this should be 94 when running fully
         array_data = concatenated_data[0, i]
         if array_data.shape[1] >= 2:  # Check if array has at least 2 columns
             # Extract the first two columns
