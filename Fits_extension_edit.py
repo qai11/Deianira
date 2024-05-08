@@ -17,17 +17,25 @@ from Barycentric_correction_iSpec import calculate_barycentric_velocity_correcti
 import matplotlib.pyplot as plt
 import pandas as pd
 #%%
-'''For opening the data and showing the arrangement of the headers'''
 
 # current_path = os.path.dirname(os.path.abspath(__file__))
 
+'''For opening the data and showing the arrangement of the headers'''
+
+#Checks if the star name is already defined
 star_name = 'hd_100407'
 if star_name == None:
     star_name = input('Enter the name of the star: ')
-
-'''For opening the data and showing the arrangement of the headers'''
+    
+#Checks if the reduced data path is already defined    
 reduced_data = '/home/users/qai11/Documents/megara_pipeline/REDUCED_DATA/'
+if reduced_data == None:
+    reduced_data = input('Enter the path to the reduced data: ')
+
+#Checks if the post reduced data path is already defined
 post_reduced_data = '/home/users/qai11/Documents/Fixed_fits_files/'
+if post_reduced_data == None:
+    post_reduced_data = input('Enter the path to the reduced data: ')
 path = reduced_data + star_name +'/'
 
 
@@ -75,27 +83,21 @@ for file in reduced_files:
         pad_length = max_length - array.shape[1]
         padded_array = np.pad(array, ((0, 0), (0, pad_length)), mode='constant')
         padded_arrays.append(padded_array)
-        #%%
+
         # Extract the names from the .mats for headers later
-        # names = [key for key in j_data.dtype.names]
+        names = [key for key in j_data.dtype.names]
 
-        # # Create an empty dictionary to store the arrays along with their names
-        # arrays_with_names = {}
+        #Create an empty dictionary to store the arrays along with their names
+        arrays_with_names = {}
 
-        # # Iterate over the padded arrays and their corresponding names
-        # for array, name in zip(padded_arrays[94:], names[94:]):
-        #     # Add the array as a value to the dictionary with the name as the key
-        #     arrays_with_names[name] = array
-
-        # Convert the dictionary to a pandas DataFrame
-        df = pd.DataFrame.from_dict(arrays_with_names,orient='columns')
+        # Iterate over the padded arrays and their corresponding names
+        for array, name in zip(padded_arrays[94:], names[94:]):
+            # Add the array as a value to the dictionary with the name as the key
+            arrays_with_names[name] = array
         
-        print('bananas')
-        
-#%%
     # Concatenate the padded arrays along axis 1
     concatenated_data = np.concatenate(padded_arrays[0:94], axis=1)
-#%%
+
     '''Puts the padded arrays (matlab data in a cube form) into two columns per cell'''
     column_list = []
     for i in range(10,15):
@@ -164,8 +166,8 @@ for file in reduced_files:
             column_list[i] = smooth_order
         except:
             None      
+   
 
-#%%
     # Concatenate all arrays into one long array
     long_array = np.concatenate(column_list)
     
@@ -178,33 +180,64 @@ for file in reduced_files:
 
         # Convert the list of corrected wavelengths to a NumPy array
         corrected_long_array = corrected_long_array.T  
-    else:  
-        """Do barycentric correction!!"""
-        if not padded_arrays[-1]:
-            'Calls Barycentric correction calculation if not in the .mat file'             
-            datetime = [padded_arrays[-11][0][0][0][0]]
-            # ra = padded_arrays[-3][0][0][0]
-            # dec = padded_arrays[-2][0][0][0]
-            coordinates = [j for k in [[float(x) for x in ra.split()], [float(x) for x in dec.split()]] for j in k] #this prob wont work check later lol
-            barycorr = calculate_barycentric_velocity_correction(datetime, coordinates, deq=0)
-            print(barycorr)
-            c_light = 299792  # Speed of light in km/s
-            d_lambda = barycorr * (long_array[:, 0] / c_light)
-            corrected_long_array = long_array[:, 0] + d_lambda
+    elif not arrays_with_names['bcorr'].ravel()[0].item():
+        'Calls Barycentric correction calculation if not in the .mat file'             
+        datetime = [arrays_with_names['expdate'].ravel()[0].item()]
+        ra = arrays_with_names['RA_j2000'].ravel()[0].item()
+        dec = arrays_with_names['DEC_j2000'].ravel()[0].item()
+        coordinates = [j for k in [[float(x) for x in ra.split()], [float(x) for x in dec.split()]] for j in k] #this prob wont work check later lol
+        barycorr = calculate_barycentric_velocity_correction(datetime, coordinates, deq=0)
+        print(barycorr)
+        c_light = 299792  # Speed of light in km/s
+        d_lambda = barycorr * (long_array[:, 0] / c_light)
+        corrected_long_array = long_array[:, 0] + d_lambda
 
-            # Convert the list of corrected wavelengths to a NumPy array
-            corrected_long_array = corrected_long_array.T
-        else:
-            """If the barycentric correction is in the .mat file, use that."""
-            #Find and add in the barycentric correction into the dataset
-            c_light = 299792  # Speed of light in km/s
-            barycorr = float(padded_arrays[-1])  # Barycentric correction in km/s
-            d_lambda = barycorr * (long_array[:, 0] / c_light)
-            corrected_long_array = long_array[:, 0] + d_lambda
+        # Convert the list of corrected wavelengths to a NumPy array
+        corrected_long_array = corrected_long_array.T
+    else:
+        """If the barycentric correction is in the .mat file, use that."""
+        #Find and add in the barycentric correction into the dataset
+        c_light = 299792  # Speed of light in km/s
+        barycorr = arrays_with_names['bcorr'].ravel()[0].item()  # Barycentric correction in km/s
+        d_lambda = barycorr * (long_array[:, 0] / c_light)
+        corrected_long_array = long_array[:, 0] + d_lambda
 
-            # Convert the list of corrected wavelengths to a NumPy array
-            corrected_long_array = corrected_long_array.T
-#%%                
+        # Convert the list of corrected wavelengths to a NumPy array
+        corrected_long_array = corrected_long_array.T
+            
+    '''create the fits files'''
+    
+    '''Create the primary extention header'''
+    header_keywords = {
+        'JD': ('jd', 'Julian Date'),
+        'SNR': ('signal_to_noise', 'Signal-to-Noise Ratio'),
+        'OBJECT': ('starname', 'Star Name'),
+        'FWMT': ('FWMT', 'Flux Weighted Mean Time'),
+        'HERCFTC': ('counts', 'Flux meter total counts'),
+        'FIBRE': ('fibre', 'HERCULES fibre position'),
+        'EXPTIME': ('exptime', 'Exposure Time in seconds'),
+        'HERCEXPT': ('exptype', 'Exposure Type'),
+        'DATE-OBS': ('expdate', 'Exposure Date yyyy-mm-dd'),
+        'TIME-OBS': ('rec_start', 'Recorded Start Time in UTC hh:mm:ss.s'), 
+        'MIDPOINT': ('midtime_utc','Midtime of exposure in UTC hh:mm:ss.sss'),
+        'MIDTT': ('midtime_tt','Midtime of exposure in Terrestrial Time hh:mm:ss.sss'),
+        'FILENAME': ('sname','File name'),
+        'OBJCTRA': ('RA_j2000', 'Right Ascension (J2000) hh:mm:ss.s'),
+        'OBJCTDEC': ('DEC_j2000', 'Declination (J2000) dd:mm:ss'),
+        'BLUECHOP': ('blue_data_chop', 'Blue Data Chop'),
+        'BCORR': ('bcorr', 'Barycentric Correction in km/s')
+    }
+    
+    for keyword, name in header_keywords.items():
+        try:
+            value = arrays_with_names[name].ravel()[0].item()
+            if keyword == 'expdate' or keyword == 'utc_mid' or keyword == 'tt_mid':
+                value = value[1:-1]
+            new_hdul[0].header.set(keyword, value)
+        except:
+            None
+
+    '''Creating the secondary header datatable'''
     # Create a new table HDU with columns 'col1' and 'col2' to hold the array data
     cols = []
     cols.append(fits.Column(name='wave', format='D', array=corrected_long_array/10))
@@ -214,7 +247,8 @@ for file in reduced_files:
 
     # Add the new table HDU to the HDUList (This is for adding the table into he secondary header)
     new_hdul.append(new_table_hdu)
-    save_folder = post_reduced_data + star_name
+    '''Try and make a directory for them to be saved in'''
+    save_folder = post_reduced_data + star_name + '/'
     try:
         new_folder = os.mkdir(save_folder)
     except:
@@ -222,26 +256,8 @@ for file in reduced_files:
     '''Location to save the file'''
     split_file_name = save_folder + '/' + file[-12:-4] + '.fits'
 
-    # Add information to the primary HDU header from the .mat file
-    new_hdul[0].header.set('KEYWORD', 'VALUE', 'Comment')
-    
-    new_hdul[0].header.set('JD',arrays_with_names[0]['array'][0][0][0][0],'Julian Date')
-    new_hdul[0].header.set('signal_to_noise',arrays_with_names[1]['array'][0][0][0][0],'Signal to Noise Ratio')
-    
-    
-    new_hdul[0].header.set('OBJECT', star_name, 'Name of the object')
-    new_hdul[0].header.set('RA', padded_array[-3], 'Right Ascension')
-    new_hdul[0].header.set('DEC', padded_array[-2], 'Declination')
-    new_hdul[0].header.set('DATE-OBS', padded_array[-11], 'Date of observation')
-    new_hdul[0].header.set('EXPTIME', padded_array[-10], 'Exposure time')
-    new_hdul[0].header.set('AIRMASS', padded_array[-9], 'Airmass')
-    
-    
-
-    # You can add multiple keywords by calling the `set` method multiple times.
-
     '''Write to file'''
-    #new_hdul.writeto(split_file_name,overwrite=True)
+    new_hdul.writeto(split_file_name,overwrite=True)
 
-    #new_hdul.close()
+    new_hdul.close()
     # %%
