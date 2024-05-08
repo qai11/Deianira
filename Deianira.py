@@ -1,3 +1,12 @@
+"""
+Title: Deianira.py
+Author: Quin Aicken Davies, Heather Sinclair-Wentworth, Ethan Bull
+Date: 11/03/24
+
+Description: This is the main control file for running the modules of
+Deianira. It opens the data, creates the cube, merges the orders, applies
+barcentric correction, and creates the fits files for iSpec use.
+"""
 #%%
 from astropy.io import fits
 import numpy as np
