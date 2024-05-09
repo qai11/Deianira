@@ -15,9 +15,10 @@ def bcorr(long_array, arrays_with_names):
         datetime = [arrays_with_names['expdate'].ravel()[0].item()]
         ra = arrays_with_names['RA_j2000'].ravel()[0].item()
         dec = arrays_with_names['DEC_j2000'].ravel()[0].item()
+        #split strings in to list of floats
         coordinates = [j for k in [[float(x) for x in ra.split()], [float(x) for x in dec.split()]] for j in k] #this prob wont work check later lol
         barycorr = calculate_barycentric_velocity_correction(datetime, coordinates, deq=0)
-        print(barycorr)
+        print(f'Calculated barycentric correction: {barycorr}')
         c_light = 299792  # Speed of light in km/s
         d_lambda = barycorr * (long_array[:, 0] / c_light)
         corrected_long_array = long_array[:, 0] + d_lambda
