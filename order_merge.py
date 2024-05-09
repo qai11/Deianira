@@ -38,7 +38,8 @@ def order_merge(column_list):
             #find the overlapping region
             overlap = np.where((order[:,0] >= wave_min) & (order[:,0] <= wave_max))
             overlap_next = np.where((next_order[:,0] >= wave_min) & (next_order[:,0] <= wave_max))
-            overlap_diff = np.mean(order[overlap,1]) - np.mean(next_order[overlap_next,1])
+            if wave_min < wave_max:
+                overlap_diff = np.mean(order[overlap,1]) - np.mean(next_order[overlap_next,1])
             #shift the second order to match the first
             next_order[:,1] = next_order[:,1] + overlap_diff
             ##################################################
