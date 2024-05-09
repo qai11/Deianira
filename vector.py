@@ -1,3 +1,11 @@
+"""
+Title: vector.py
+Author: Quin Aicken Davies, Heather Sinclair-Wentworth, Ethan Bull
+Date: 09/05/24
+
+Description: Moves the orders into a single wavelength vector. 
+"""
+
 import numpy as np
 import matplotlib.pyplot as plt
 

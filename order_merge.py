@@ -30,7 +30,7 @@ def order_merge(column_list):
     for i, order in enumerate(column_list):
         try:
             ##################################################
-            #BEGIN WEIRD ORDER MERGING (WILL NEED TO BE FIXED)
+            #BEGIN ORDER MERGING
             ##################################################
             next_order = column_list[i+1]#Defining the second order
             wave_max = order[-1,0]
@@ -46,7 +46,7 @@ def order_merge(column_list):
             next_order = np.delete(next_order, overlap_next, axis=0)
             
             ##################################################
-            #END WEIRD ORDER MERGING
+            #END ORDER MERGING
             ##################################################
             #save the orders
             column_list[i] = order
