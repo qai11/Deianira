@@ -30,7 +30,7 @@ def order_merge(column_list):
     for i, order in enumerate(column_list):
         try:
             ##################################################
-            #BEGIN WEIRD ORDER MERGING (WILL NEED TO BE FIXED)
+            #BEGIN ORDER MERGING
             ##################################################
             next_order = column_list[i+1]#Defining the second order
             wave_max = order[-1,0]
@@ -43,7 +43,7 @@ def order_merge(column_list):
             #shift the second order to match the first
             next_order[:,1] = next_order[:,1] + overlap_diff
             ##################################################
-            #END WEIRD ORDER MERGING
+            #END ORDER MERGING
             ##################################################
             #save the orders
             column_list[i] = order

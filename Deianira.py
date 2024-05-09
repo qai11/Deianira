@@ -35,17 +35,17 @@ warnings.filterwarnings("ignore")
 '''For opening the data and showing the arrangement of the headers'''
 
 #Define stars to reduce as list of strings
-star_name = ['hd_47536']
+star_name = ['hd_102870']
 if star_name == None:
     star_name = input('Enter the name of the star: ')
 
 #Checks if the reduced data path is already defined    
-reduced_data = '/home/users/ebu36/data/ASTR690/MEGARA/REDUCED_DATA/'
+reduced_data = '/home/users/qai11/Documents/megara_pipeline/REDUCED_DATA/'
 if reduced_data == None:
     reduced_data = input('Enter the path to the reduced data: ')
 
 #Checks if the post reduced data path is already defined
-post_reduced_data = '/home/users/ebu36/data/ASTR690/SAUCE/echelle_fits/'
+post_reduced_data = '/home/users/qai11/Documents/Fixed_fits_files/'
 if post_reduced_data == None:
     post_reduced_data = input('Enter the path to the reduced data: ')
 
