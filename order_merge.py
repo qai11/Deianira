@@ -42,6 +42,9 @@ def order_merge(column_list):
                 overlap_diff = np.mean(order[overlap,1]) - np.mean(next_order[overlap_next,1])
             #shift the second order to match the first
             next_order[:,1] = next_order[:,1] + overlap_diff
+            order[overlap] = (order[overlap] + next_order[overlap_next])/2
+            next_order = np.delete(next_order, overlap_next, axis=0)
+            
             ##################################################
             #END WEIRD ORDER MERGING
             ##################################################
