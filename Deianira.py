@@ -35,7 +35,7 @@ warnings.filterwarnings("ignore")
 '''For opening the data and showing the arrangement of the headers'''
 
 #Define stars to reduce as list of strings
-star_name = ['hd_47536']
+star_name = ['hd_111998']
 if star_name == None:
     star_name = input('Enter the name of the star: ')
 

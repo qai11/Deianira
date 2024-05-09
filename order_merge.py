@@ -28,32 +28,33 @@ def parabola(x, a, b, c):
 def order_merge(column_list):
     #Takes the column list, find where the spectra overlap and cut them both in between.
     for i, order in enumerate(column_list):
+        ##################################################
+        #BEGIN ORDER MERGING
+        ##################################################
         try:
-            ##################################################
-            #BEGIN ORDER MERGING
-            ##################################################
             next_order = column_list[i+1]#Defining the second order
-            wave_max = order[-1,0]
-            wave_min = next_order[0,0]
-            #find the overlapping region
-            overlap = np.where((order[:,0] >= wave_min) & (order[:,0] <= wave_max))
-            overlap_next = np.where((next_order[:,0] >= wave_min) & (next_order[:,0] <= wave_max))
-            if wave_min < wave_max:
-                overlap_diff = np.mean(order[overlap,1]) - np.mean(next_order[overlap_next,1])
-            #shift the second order to match the first
-            next_order[:,1] = next_order[:,1] + overlap_diff
-            order[overlap] = (order[overlap] + next_order[overlap_next])/2
-            next_order = np.delete(next_order, overlap_next, axis=0)
-            
-            ##################################################
-            #END ORDER MERGING
-            ##################################################
-            #save the orders
-            column_list[i] = order
-            column_list[i+1] = next_order
         except:
-            None     
+            break
+        wave_max = order[-1,0]
+        wave_min = next_order[0,0]
+        #find the overlapping region
+        overlap = np.where((order[:,0] >= wave_min) & (order[:,0] <= wave_max))
+        overlap_next = np.where((next_order[:,0] >= wave_min) & (next_order[:,0] <= wave_max))
+        if wave_min < wave_max:
+            overlap_diff = np.mean(order[overlap,1]) - np.mean(next_order[overlap_next,1])
+        #shift the second order to match the first
+        next_order[:,1] = next_order[:,1] + overlap_diff
+        if not wave_min < wave_max:
+            order[overlap] = (order[overlap] + next_order[overlap_next])/2
+        next_order = np.delete(next_order, overlap_next, axis=0)
+        ##################################################
+        #END ORDER MERGING
+        ##################################################
+        #save the orders
+        column_list[i] = order
+        column_list[i+1] = next_order
     # Concatenate all arrays into one long array
     long_array = np.concatenate(column_list)
-    
+    long_array = long_array[long_array[:,0].argsort()]
+    long_array -= min(long_array[:,1])
     return long_array
