@@ -5,16 +5,8 @@ Date: 11/03/24
 
 Description: Takes the '.mat' files from Megara and loads them into the pipeline. 
 """
-from astropy.io import fits
-import numpy as np
 from scipy.io import loadmat
-import scipy
 import matplotlib.pyplot as plt
-import glob
-import os
-import warnings
-import matplotlib.pyplot as plt
-import pandas as pd
 
 '''For opening the data and showing the arrangement of the headers'''
 def open_mats(file):

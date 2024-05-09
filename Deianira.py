@@ -25,7 +25,7 @@ from bcorr import bcorr
 from create_fits import create_fits
 from order_merge import order_merge
 from open_mats import open_mats
-
+from vector import vector
 
 warnings.filterwarnings("ignore")
 #%%
@@ -35,20 +35,20 @@ warnings.filterwarnings("ignore")
 '''For opening the data and showing the arrangement of the headers'''
 
 #Checks if the star name is already defined
-star_name = 'hd_100407'
+star_name = 'hd_47536'
 if star_name == None:
     star_name = input('Enter the name of the star: ')
     
 #Checks if the reduced data path is already defined    
-reduced_data = '/home/users/qai11/Documents/megara_pipeline/REDUCED_DATA/'
+reduced_data = '/home/users/ebu36/data/ASTR690/MEGARA/REDUCED_DATA/'
 if reduced_data == None:
     reduced_data = input('Enter the path to the reduced data: ')
 
 #Checks if the post reduced data path is already defined
-post_reduced_data = '/home/users/qai11/Documents/Fixed_fits_files/'
+post_reduced_data = '/home/users/ebu36/data/ASTR690/SAUCE/echelle_fits/'
 if post_reduced_data == None:
     post_reduced_data = input('Enter the path to the reduced data: ')
-path = reduced_data + star_name +'/'
+path = reduced_data + star_name + '/'
 
 
 # Find all files in the path that match the pattern *_reduced.fits
@@ -62,6 +62,9 @@ for file in reduced_files:
     '''Create the cube'''
     column_list, arrays_with_names = create_cube(file, j_data, max_length)
     
+    '''Move to wavelength vector'''
+    column_list, wavelength_vector = vector(column_list)
+    
     '''Merge the orders'''
     long_array = order_merge(column_list)
     
@@ -71,7 +74,6 @@ for file in reduced_files:
     '''Create the fits files'''
     create_fits(arrays_with_names,corrected_long_array, long_array, post_reduced_data, star_name, file)
     
-
 
 
 

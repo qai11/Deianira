@@ -8,15 +8,8 @@ and reconfigured. It takes the header information from the '.mat' files and adds
 the primary header. The data is then added to the secondary header and saved as a '.fits' file.
 """
 from astropy.io import fits
-import numpy as np
-from scipy.io import loadmat
-import scipy
-import matplotlib.pyplot as plt
-import glob
 import os
-import warnings
 import matplotlib.pyplot as plt
-import pandas as pd
 
 def create_fits(arrays_with_names,corrected_long_array, long_array, post_reduced_data, star_name, file):
     '''create the fits files''' 

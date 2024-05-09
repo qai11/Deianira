@@ -6,16 +6,7 @@ Date: 11/03/24
 Description: This module reshapes the data from the '.mat' files into a cube form for use in the
 Deianira pipeline.
 """
-from astropy.io import fits
 import numpy as np
-import scipy
-import matplotlib.pyplot as plt
-import glob
-import os
-import warnings
-import matplotlib.pyplot as plt
-import pandas as pd
-from scipy.io import loadmat
 
 def create_cube(file, j_data, max_length):
     # Create a list to store the matlab input for accessing later

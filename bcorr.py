@@ -6,16 +6,7 @@ Date: 11/03/24
 Description: Takes the '.mat' files from Megara and loads them into the pipeline. 
 """
 
-from astropy.io import fits
-import numpy as np
-import scipy
 import matplotlib.pyplot as plt
-import glob
-import os
-import warnings
-import matplotlib.pyplot as plt
-import pandas as pd
-from scipy.io import loadmat
 from Barycentric_correction_iSpec import calculate_barycentric_velocity_correction
 
 def bcorr(long_array, arrays_with_names): 
