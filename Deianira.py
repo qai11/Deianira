@@ -26,6 +26,7 @@ from create_fits import create_fits
 from order_merge import order_merge
 from open_mats import open_mats
 from vector import vector
+from continuum import continuum
 
 warnings.filterwarnings("ignore")
 #%%
@@ -66,10 +67,13 @@ def run_deianira(star_name, reduced_data, post_reduced_data):
         column_list, arrays_with_names = create_cube(file, j_data, max_length)
         
         '''Move to wavelength vector'''
-        column_list, wavelength_vector = vector(column_list)
+        column_list = vector(column_list)
         
         '''Merge the orders'''
         long_array = order_merge(column_list)
+        
+        '''Attempt to continuum fit'''
+        # long_array = continuum(long_array)
         
         '''Barycentric correction'''
         corrected_long_array = bcorr(long_array, arrays_with_names)
