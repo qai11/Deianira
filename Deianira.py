@@ -53,16 +53,13 @@ if post_reduced_data == None:
 def run_deianira(star_name, reduced_data, post_reduced_data, ra=None, dec=None):
     path = reduced_data + star_name + '/'
 
-
     # Find all files in the path that match the pattern *_reduced.fits
     file_pattern = path + 'J*.mat'
     reduced_files = glob.glob(file_pattern)
-    # print(reduced_files)
 
     for file in reduced_files:
         '''Load directly from the unmerged orders in .mat'''
         j_data, max_length = open_mats(file)
-        # print(file)
         
         '''Create the cube'''
         column_list, arrays_with_names = create_cube(file, j_data, max_length)
@@ -72,13 +69,13 @@ def run_deianira(star_name, reduced_data, post_reduced_data, ra=None, dec=None):
         
         '''Merge the orders'''
         long_array = order_merge(column_list)
-        # corrected_long_array = long_array
+
         '''Barycentric correction'''
         corrected_long_array, barycorr = bcorr(long_array, arrays_with_names, ra, dec)
         
         '''Create the fits files'''
         create_fits(arrays_with_names,corrected_long_array, long_array, post_reduced_data, star_name, file)
-)
+
 
 #%%
 #Run it! :)))
