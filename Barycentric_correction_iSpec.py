@@ -362,6 +362,7 @@ def calculate_barycentric_velocity_correction(datetime, coordinates, deq=0):
     Calculates barycentric velocity correction for a given star.
     The code is based on: `astrolib <http://code.google.com/p/astrolibpy/source/browse/astrolib/baryvel.py>`_
     """
+    
     datetime = list(map(float, datetime))
     coordinates = list(map(float, coordinates))
     dvelh, dvelb = __baryvel(datetime, deq=2000) # J2000.0

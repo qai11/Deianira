@@ -35,7 +35,7 @@ warnings.filterwarnings("ignore")
 '''For opening the data and showing the arrangement of the headers'''
 
 #Define stars to reduce as list of strings
-star_name = ["ngc_6752"]
+star_name = ["ngc_2808"]
 if star_name == None:
     star_name = input('Enter the name of the star: ')
 
@@ -50,7 +50,7 @@ if post_reduced_data == None:
     post_reduced_data = input('Enter the path to the reduced data: ')
 
 
-def run_deianira(star_name, reduced_data, post_reduced_data, ra, dec):
+def run_deianira(star_name, reduced_data, post_reduced_data, ra=None, dec=None):
     path = reduced_data + star_name + '/'
 
 
@@ -62,6 +62,7 @@ def run_deianira(star_name, reduced_data, post_reduced_data, ra, dec):
     for file in reduced_files:
         '''Load directly from the unmerged orders in .mat'''
         j_data, max_length = open_mats(file)
+        # print(file)
         
         '''Create the cube'''
         column_list, arrays_with_names = create_cube(file, j_data, max_length)
@@ -74,7 +75,7 @@ def run_deianira(star_name, reduced_data, post_reduced_data, ra, dec):
         # corrected_long_array = long_array
         '''Barycentric correction'''
         corrected_long_array, barycorr = bcorr(long_array, arrays_with_names, ra, dec)
-        print(barycorr)
+        
         '''Create the fits files'''
         create_fits(arrays_with_names,corrected_long_array, long_array, post_reduced_data, star_name, file)
     return(column_list, arrays_with_names, wavelength_vector, long_array, corrected_long_array)
@@ -84,12 +85,12 @@ def run_deianira(star_name, reduced_data, post_reduced_data, ra, dec):
 # ra = "00 00 00"
 # dec = "00 00 00"
 
-ra = "19 10 52"
-dec = "-59 59 04"
+# ra = "19 10 52"
+# dec = "-59 59 04"
 
 # ra = "09 12 03.1"
 # dec = "-64 51 48.6"
 
 for i in star_name:
-    column_list, arrays_with_names, wavelength_vector, long_array, corrected_long_array = run_deianira(i, reduced_data, post_reduced_data, ra, dec)
+    column_list, arrays_with_names, wavelength_vector, long_array, corrected_long_array = run_deianira(i, reduced_data, post_reduced_data)
 # %%
