@@ -80,6 +80,6 @@ def run_deianira(star_name, reduced_data, post_reduced_data):
 
         '''Create the fits files'''
         create_fits(arrays_with_names,corrected_long_array, long_array, post_reduced_data, star_name, file)
-        
+
 for i in star_name:
     run_deianira(i, reduced_data, post_reduced_data)

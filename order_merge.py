@@ -56,13 +56,12 @@ def order_merge(column_list, wavelength_vector):
         column_list[i+1] = next_order
     # Concatenate all arrays into one long array
     long_array = np.concatenate(column_list)
-    long_array = long_array[long_array[:,0].argsort()]
+
     long_array[:,1] -= min(long_array[:,1])
     
     #Projecting orders back onto the wavelength vector
     wavelength_vector = np.column_stack((wavelength_vector, np.zeros(len(wavelength_vector))))
     indices = np.nonzero(np.in1d(wavelength_vector[:,0],long_array[:,0]))
     wavelength_vector[indices,1] = long_array[:,1]
-
     return wavelength_vector
     #return long_array
