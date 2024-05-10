@@ -70,7 +70,7 @@ def run_deianira(star_name, reduced_data, post_reduced_data):
         column_list, wavelength_vector = vector(column_list)
         
         '''Merge the orders'''
-        long_array = order_merge(column_list)
+        long_array = order_merge(column_list, wavelength_vector)
         
         '''Attempt to continuum fit'''
         # long_array = continuum(long_array)

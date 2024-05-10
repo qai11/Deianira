@@ -25,7 +25,7 @@ def line(x, m, b):
 def parabola(x, a, b, c):
     return a*x**2 + b*x + c
 
-def order_merge(column_list):
+def order_merge(column_list, wavelength_vector):
     #Takes the column list, find where the spectra overlap and cut them both in between.
     for i, order in enumerate(column_list):
         ##################################################
@@ -58,4 +58,11 @@ def order_merge(column_list):
     long_array = np.concatenate(column_list)
     long_array = long_array[long_array[:,0].argsort()]
     long_array[:,1] -= min(long_array[:,1])
-    return long_array
+    
+    #Projecting orders back onto the wavelength vector
+    wavelength_vector = np.column_stack((wavelength_vector, np.zeros(len(wavelength_vector))))
+    indices = np.nonzero(np.in1d(wavelength_vector[:,0],long_array[:,0]))
+    wavelength_vector[indices,1] = long_array[:,1]
+
+    return wavelength_vector
+    #return long_array
