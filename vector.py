@@ -19,7 +19,7 @@ def vector(column_list):
     column_list = [l for k, l in enumerate(column_list) if k not in removed]
     
     #find delta wavelength in first order to generate vector
-    delta_wave = np.mean(np.diff(column_list[0][:,0]))
+    delta_wave = 0.015
     #build monotonically increasing wavelength vector that contains all wavelengths
     #of all orders
     wavelength_vector = np.arange(column_list[0][0,0], column_list[-1][-1,0], delta_wave)

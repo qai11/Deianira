@@ -67,7 +67,7 @@ def run_deianira(star_name, reduced_data, post_reduced_data):
         column_list, arrays_with_names = create_cube(file, j_data, max_length)
         
         '''Move to wavelength vector'''
-        column_list = vector(column_list)
+        column_list, wavelength_vector = vector(column_list)
         
         '''Merge the orders'''
         long_array = order_merge(column_list)
@@ -77,10 +77,9 @@ def run_deianira(star_name, reduced_data, post_reduced_data):
         
         '''Barycentric correction'''
         corrected_long_array = bcorr(long_array, arrays_with_names)
-        
+
         '''Create the fits files'''
         create_fits(arrays_with_names,corrected_long_array, long_array, post_reduced_data, star_name, file)
         
 for i in star_name:
     run_deianira(i, reduced_data, post_reduced_data)
-# %%

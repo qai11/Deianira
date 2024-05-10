@@ -34,7 +34,7 @@ def order_merge(column_list):
         try:
             next_order = column_list[i+1]#Defining the second order
         except:
-            break
+            continue
         wave_max = order[-1,0]
         wave_min = next_order[0,0]
         #find the overlapping region
@@ -42,9 +42,10 @@ def order_merge(column_list):
         overlap_next = np.where((next_order[:,0] >= wave_min) & (next_order[:,0] <= wave_max))
         if wave_min < wave_max:
             overlap_diff = np.mean(order[overlap,1]) - np.mean(next_order[overlap_next,1])
+        
         #shift the second order to match the first
         next_order[:,1] = next_order[:,1] + overlap_diff
-        if not wave_min < wave_max:
+        if not (wave_min < wave_max):
             order[overlap] = (order[overlap] + next_order[overlap_next])/2
         next_order = np.delete(next_order, overlap_next, axis=0)
         ##################################################
