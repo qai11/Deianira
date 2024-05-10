@@ -78,10 +78,11 @@ def run_deianira(star_name, reduced_data, post_reduced_data, ra=None, dec=None):
         
         '''Create the fits files'''
         create_fits(arrays_with_names,corrected_long_array, long_array, post_reduced_data, star_name, file)
-    return(column_list, arrays_with_names, wavelength_vector, long_array, corrected_long_array)
+)
 
 #%%
+#Run it! :)))
 
 for i in star_name:
-    column_list, arrays_with_names, wavelength_vector, long_array, corrected_long_array = run_deianira(i, reduced_data, post_reduced_data)
+    run_deianira(i, reduced_data, post_reduced_data)
 # %%
