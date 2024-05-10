@@ -61,7 +61,7 @@ def create_fits(arrays_with_names,corrected_long_array, long_array, post_reduced
     # Add the new table HDU to the HDUList (This is for adding the table into he secondary header)
     new_hdul.append(new_table_hdu)
     '''Try and make a directory for them to be saved in'''
-    save_folder = post_reduced_data + star_name + '/'
+    save_folder = post_reduced_data + star_name
     try:
         new_folder = os.mkdir(save_folder)
     except:

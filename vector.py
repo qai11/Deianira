@@ -5,7 +5,7 @@ def vector(column_list):
     #chop off end orders to simplify life :)))
     removed = []
     for i, order in enumerate(column_list):
-        if any(order[:,0] < 4000) or any(order[:,0] > 9000):
+        if any(order[:,0] < 4000) or any(order[:,0] > 7900):
             removed.append(i)
     removed = list(set(removed))
     column_list = [l for k, l in enumerate(column_list) if k not in removed]
