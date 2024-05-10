@@ -35,7 +35,7 @@ warnings.filterwarnings("ignore")
 '''For opening the data and showing the arrangement of the headers'''
 
 #Define stars to reduce as list of strings
-star_name = ["ngc_2808"]
+star_name = ["Cal_Dark"]
 if star_name == None:
     star_name = input('Enter the name of the star: ')
 
@@ -81,15 +81,6 @@ def run_deianira(star_name, reduced_data, post_reduced_data, ra=None, dec=None):
     return(column_list, arrays_with_names, wavelength_vector, long_array, corrected_long_array)
 
 #%%
-
-# ra = "00 00 00"
-# dec = "00 00 00"
-
-# ra = "19 10 52"
-# dec = "-59 59 04"
-
-# ra = "09 12 03.1"
-# dec = "-64 51 48.6"
 
 for i in star_name:
     column_list, arrays_with_names, wavelength_vector, long_array, corrected_long_array = run_deianira(i, reduced_data, post_reduced_data)
