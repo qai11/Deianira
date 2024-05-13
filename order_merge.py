@@ -54,5 +54,8 @@ def order_merge(column_list):
             None     
     # Concatenate all arrays into one long array
     long_array = np.concatenate(column_list)
+    # long_array = long_array[long_array[:,0].argsort()]
+    # min_long = min(long_array[:,1])
+    # long_array[:,1] = long_array[:,1] - min_long
     
     return long_array

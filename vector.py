@@ -5,7 +5,7 @@ def vector(column_list):
     #chop off end orders to simplify life :)))
     removed = []
     for i, order in enumerate(column_list):
-        if any(order[:,0] < 4000) or any(order[:,0] > 9000):
+        if any(order[:,0] < 4000) or any(order[:,0] > 7600):
             removed.append(i)
     removed = list(set(removed))
     column_list = [l for k, l in enumerate(column_list) if k not in removed]
@@ -15,6 +15,7 @@ def vector(column_list):
     #build monotonically increasing wavelength vector that contains all wavelengths
     #of all orders
     wavelength_vector = np.arange(column_list[0][0,0], column_list[-1][-1,0], delta_wave)
+    
     #interpolate each order so it fits the wavelength vector
     for i, order in enumerate(column_list):
         #cut the wavelength vector so it only contains the wavelengths of the order
@@ -23,4 +24,5 @@ def vector(column_list):
         #interpolate the order to the wavelength vector
         intensity_vector = np.interp(order_vector, order[:,0], order[:,1])
         column_list[i] = np.column_stack((order_vector, intensity_vector))
+        
     return column_list, wavelength_vector

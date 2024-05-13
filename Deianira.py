@@ -64,10 +64,10 @@ def run_deianira(star_name, reduced_data, post_reduced_data):
         
         '''Create the cube'''
         column_list, arrays_with_names = create_cube(file, j_data, max_length)
-        
+
         '''Move to wavelength vector'''
         column_list, wavelength_vector = vector(column_list)
-        
+
         '''Merge the orders'''
         long_array = order_merge(column_list)
         
@@ -76,7 +76,9 @@ def run_deianira(star_name, reduced_data, post_reduced_data):
         
         '''Create the fits files'''
         create_fits(arrays_with_names,corrected_long_array, long_array, post_reduced_data, star_name, file)
+
+    return long_array, corrected_long_array, arrays_with_names, wavelength_vector, column_list
         
 for i in star_name:
-    run_deianira(i, reduced_data, post_reduced_data)
+    long_array, corrected_long_array, arrays_with_names, wavelength_vector, column_list = run_deianira(i, reduced_data, post_reduced_data)
 # %%
