@@ -9,17 +9,18 @@ barcentric correction, and creates the fits files for iSpec use.
 """
 #%%
 from astropy.io import fits
+from astropy.io import ascii
 import numpy as np
 import scipy
 import matplotlib.pyplot as plt
 import glob
 import os
 import warnings
-import matplotlib.pyplot as plt
 import pandas as pd
 from scipy.io import loadmat
+import time
 
-from Barycentric_correction_iSpec import calculate_barycentric_velocity_correction
+# from ispec_files.Barycentric_correction_iSpec import calculate_barycentric_velocity_correction
 from create_cube import create_cube
 from bcorr import bcorr
 from create_fits import create_fits
@@ -30,11 +31,10 @@ from continuum import continuum
 
 warnings.filterwarnings("ignore")
 #%%
-
 # current_path = os.path.dirname(os.path.abspath(__file__))
 
 '''For opening the data and showing the arrangement of the headers'''
-
+start=time.time()
 #Define stars to reduce as list of strings
 star_name = ['hd_111998']
 if star_name == None:
@@ -52,11 +52,12 @@ if post_reduced_data == None:
 
 
 def run_deianira(star_name, reduced_data, post_reduced_data):
-    path = reduced_data + star_name + '/'
+    data_path = reduced_data + star_name + '/'
 
-
+    if not os.path.exists(data_path):
+        return None
     # Find all files in the path that match the pattern *_reduced.fits
-    file_pattern = path + 'J*.mat'
+    file_pattern = data_path + 'J*.mat'
     reduced_files = glob.glob(file_pattern)
 
     for file in reduced_files:
@@ -70,16 +71,27 @@ def run_deianira(star_name, reduced_data, post_reduced_data):
         column_list, wavelength_vector = vector(column_list)
         
         '''Merge the orders'''
-        long_array = order_merge(column_list, wavelength_vector)
+        wavelength_vector, old_orders, smooth_values, min_value = order_merge(column_list, wavelength_vector)
         
         '''Attempt to continuum fit'''
-        # long_array = continuum(long_array)
+        norm_orders = continuum(wavelength_vector, old_orders, smooth_values, min_value)
+        norm_array = order_merge(norm_orders, wavelength_vector,continuum=True)[0]
         
         '''Barycentric correction'''
-        corrected_long_array = bcorr(long_array, arrays_with_names)
+        corrected_long_array = bcorr(norm_array, arrays_with_names)
 
         '''Create the fits files'''
-        create_fits(arrays_with_names,corrected_long_array, long_array, post_reduced_data, star_name, file)
+        create_fits(arrays_with_names,corrected_long_array, norm_array, post_reduced_data, star_name, file)
 
-for i in star_name:
-    run_deianira(i, reduced_data, post_reduced_data)
+#%%
+run_deianira(star_name[0], reduced_data, post_reduced_data)
+
+# star_list = ascii.read('/home/users/ebu36/data/ASTR690/SAUCE/observing_list.csv')
+# for i, name in enumerate(star_list['HD_ID']):
+#     star_list['HD_ID'][i] = ' '.join(str(name).split()).lower().replace(' ', '_')
+
+# for i in star_list['HD_ID']:
+#     run_deianira(i, reduced_data, post_reduced_data)
+
+end = time.time()
+print(f'It took {end-start} seconds to run Deianira.')

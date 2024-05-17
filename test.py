@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from scipy.io import loadmat
 
-from Barycentric_correction_iSpec import calculate_barycentric_velocity_correction
+from ispec_files.Barycentric_correction_iSpec import calculate_barycentric_velocity_correction
 from create_cube import create_cube
 from bcorr import bcorr
 from create_fits import create_fits

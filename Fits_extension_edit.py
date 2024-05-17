@@ -13,7 +13,7 @@ import scipy
 import matplotlib.pyplot as plt
 import glob
 import os
-from Barycentric_correction_iSpec import calculate_barycentric_velocity_correction
+from ispec_files.Barycentric_correction_iSpec import calculate_barycentric_velocity_correction
 import matplotlib.pyplot as plt
 import pandas as pd
 #%%

@@ -7,7 +7,7 @@ Description: Takes the '.mat' files from Megara and loads them into the pipeline
 """
 
 import matplotlib.pyplot as plt
-from Barycentric_correction_iSpec import calculate_barycentric_velocity_correction
+from ispec_files.Barycentric_correction_iSpec import calculate_barycentric_velocity_correction
 
 def bcorr(long_array, arrays_with_names): 
     if not arrays_with_names['bcorr'].ravel()[0].item():
