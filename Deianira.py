@@ -35,7 +35,7 @@ warnings.filterwarnings("ignore")
 '''For opening the data and showing the arrangement of the headers'''
 
 #Define stars to reduce as list of strings
-star_name = ['hd_102870']
+star_name = ['sky']
 if star_name == None:
     star_name = input('Enter the name of the star: ')
 
@@ -72,7 +72,7 @@ def run_deianira(star_name, reduced_data, post_reduced_data):
         long_array = order_merge(column_list)
         
         '''Barycentric correction'''
-        corrected_long_array = bcorr(long_array, arrays_with_names)
+        corrected_long_array = long_array[:,0] #bcorr(long_array, arrays_with_names)
         
         '''Create the fits files'''
         create_fits(arrays_with_names,corrected_long_array, long_array, post_reduced_data, star_name, file)
