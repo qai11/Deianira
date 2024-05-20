@@ -45,19 +45,21 @@ def order_merge(column_list, wavelength_vector,continuum = False):
         wave_max = order[-1,0]
         wave_min = next_order[0,0]
         #find the overlapping region
-        overlap = np.where((order[:,0] >= wave_min) & (order[:,0] <= wave_max))
-        overlap_next = np.where((next_order[:,0] >= wave_min) & (next_order[:,0] <= wave_max))
-        if wave_min < wave_max:
-            overlap_diff = np.mean(order[overlap,1]) - np.mean(next_order[overlap_next,1])
-        elif continuum == True:
+        overlap = order[:,0] >= wave_min
+        overlap_next = next_order[:,0] <= wave_max
+        if continuum == True:
             overlap_diff = 0
+        elif wave_min < wave_max:
+            overlap_diff = np.mean(order[overlap,1]) - np.mean(next_order[overlap_next,1])
         else:
             overlap_diff = 0
         #shift the second order to match the first
         next_order[:,1] = next_order[:,1] + overlap_diff
         smooth_values.append(overlap_diff)
-        if not (wave_min < wave_max):
-            order[overlap] = (order[overlap] + next_order[overlap_next])/2
+        if (wave_min < wave_max):
+            weights = 1-sigmoid(order[overlap,0])
+            next_weights = sigmoid(next_order[overlap_next,0])
+            order[overlap,1] = order[overlap,1]*weights + np.interp(order[overlap,0], next_order[overlap_next,0], next_order[overlap_next,1]*next_weights)
         next_order = np.delete(next_order, overlap_next, axis=0)
         ##################################################
         #END ORDER MERGING
