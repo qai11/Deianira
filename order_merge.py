@@ -14,16 +14,16 @@ import matplotlib.pyplot as plt
 import scipy
 
 #Defining the Sigmoid function for weighted average
-def sigmoid(x): #x is an array
-    delta_x = max(x)-min(x)
-    new_x = (x-min(x))-delta_x/2
-    return (1 / (1 + np.exp(-new_x)))
+# def sigmoid(x): #x is an array
+#     delta_x = max(x)-min(x)
+#     new_x = (x-min(x))-delta_x/2
+#     return (1 / (1 + np.exp(-new_x)))
 
-def line(x, m, b):
-    return m*x + b
+# def line(x, m, b):
+#     return m*x + b
 
-def parabola(x, a, b, c):
-    return a*x**2 + b*x + c
+# def parabola(x, a, b, c):
+#     return a*x**2 + b*x + c
 
 def order_merge(column_list, wavelength_vector,continuum = False):
     old_orders = []
@@ -44,6 +44,7 @@ def order_merge(column_list, wavelength_vector,continuum = False):
             continue
         wave_max = order[-1,0]
         wave_min = next_order[0,0]
+        wave_mean = (wave_max + wave_min)/2
         #find the overlapping region
         overlap = order[:,0] >= wave_min
         overlap_next = next_order[:,0] <= wave_max
@@ -57,8 +58,8 @@ def order_merge(column_list, wavelength_vector,continuum = False):
         next_order[:,1] = next_order[:,1] + overlap_diff
         smooth_values.append(overlap_diff)
         if (wave_min < wave_max):
-            weights = 1-sigmoid(order[overlap,0])
-            next_weights = sigmoid(next_order[overlap_next,0])
+            weights = 1 - (np.arctan(order[overlap,0]-wave_mean)/np.pi + 0.5)
+            next_weights = np.arctan(next_order[overlap_next,0]-wave_mean)/np.pi + 0.5
             order[overlap,1] = order[overlap,1]*weights + np.interp(order[overlap,0], next_order[overlap_next,0], next_order[overlap_next,1]*next_weights)
         next_order = np.delete(next_order, overlap_next, axis=0)
         ##################################################
@@ -69,7 +70,10 @@ def order_merge(column_list, wavelength_vector,continuum = False):
         column_list[i+1] = next_order
     # Concatenate all arrays into one long array
     long_array = np.concatenate(column_list)
-    min_value = min(long_array[:,1])
+    if continuum:
+        min_value = 0
+    else:
+        min_value = min(long_array[:,1])
     long_array[:,1] -= min_value
 
     #Projecting orders back onto the wavelength vector

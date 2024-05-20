@@ -86,12 +86,15 @@ def run_deianira(star_name, reduced_data, post_reduced_data):
 #%%
 run_deianira(star_name[0], reduced_data, post_reduced_data)
 
-# star_list = ascii.read('/home/users/ebu36/data/ASTR690/SAUCE/observing_list.csv')
-# for i, name in enumerate(star_list['HD_ID']):
-#     star_list['HD_ID'][i] = ' '.join(str(name).split()).lower().replace(' ', '_')
+star_list = ascii.read('/home/users/ebu36/data/ASTR690/SAUCE/observing_list.csv')
+for i, name in enumerate(star_list['HD_ID']):
+    star_list['HD_ID'][i] = ' '.join(str(name).split()).lower().replace(' ', '_')
 
-# for i in star_list['HD_ID']:
-#     run_deianira(i, reduced_data, post_reduced_data)
+for i in star_list['HD_ID']:
+    star_start = time.time()
+    run_deianira(i, reduced_data, post_reduced_data)
+    star_end = time.time()
+    print(f'It took {star_end-star_start} seconds to run {i}.')
 
 end = time.time()
 print(f'It took {end-start} seconds to run Deianira.')

@@ -31,6 +31,10 @@ def continuum(wavelength_vector, old_orders, smooth_values, min_value):
                                 use_errors_for_fitting=True)
     
     # Continuum normalisation
+    if len(smooth_values) < len(old_orders):
+        smooth_values = np.append(smooth_values, 0)
+    elif len(smooth_values) > len(old_orders):
+        smooth_values = smooth_values[:len(old_orders)]
     for i, order in enumerate(old_orders):
         continuum = star_continuum_model(order[:,0]) - smooth_values[i] + min_value
         old_orders[i][:,1] /= continuum
