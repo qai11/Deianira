@@ -12,8 +12,10 @@ import matplotlib.pyplot as plt
 def vector(column_list):
     #chop off end orders to simplify life :)))
     removed = []
+    min_wave = 4200
+    max_wave = 7200
     for i, order in enumerate(column_list):
-        if any(order[:,0] < 4200) or any(order[:,0] > 7200):
+        if any(order[:,0] < min_wave) or any(order[:,0] > max_wave):
             removed.append(i)
     removed = list(set(removed))
     column_list = [l for k, l in enumerate(column_list) if k not in removed]
@@ -22,7 +24,7 @@ def vector(column_list):
     delta_wave = 0.015
     #build monotonically increasing wavelength vector that contains all wavelengths
     #of all orders
-    wavelength_vector = np.arange(column_list[0][0,0], column_list[-1][-1,0], delta_wave)
+    wavelength_vector = np.arange(min_wave, max_wave, delta_wave)
     #interpolate each order so it fits the wavelength vector
     for i, order in enumerate(column_list):
         #cut the wavelength vector so it only contains the wavelengths of the order
