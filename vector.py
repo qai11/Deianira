@@ -14,7 +14,7 @@ def vector(column_list):
     delta_wave = np.mean(np.diff(column_list[0][:,0]))
     #build monotonically increasing wavelength vector that contains all wavelengths
     #of all orders
-    wavelength_vector = np.arange(column_list[0][0,0], column_list[-1][-1,0], delta_wave)
+    wavelength_vector = np.arange(4000, 7600, delta_wave)
     
     #interpolate each order so it fits the wavelength vector
     for i, order in enumerate(column_list):
