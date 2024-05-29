@@ -21,7 +21,7 @@ def continuum(wavelength_vector, old_orders, smooth_values, min_value):
     max_wave_range=6.0
     strong_lines = read_line_regions('ispec_files/absorption_lines.txt')
     star_continuum_model = fit_continuum(wavelength_vector, from_resolution=from_resolution, \
-                                # ignore=strong_lines, \
+                                ignore=strong_lines, \
                                 nknots=nknots, degree=degree, \
                                 median_wave_range=median_wave_range, \
                                 max_wave_range=max_wave_range, \

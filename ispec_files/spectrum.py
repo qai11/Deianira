@@ -28,7 +28,7 @@ import logging
 try:
     from .plotting import *
 except:
-    logging.warning("Plotting could not be loaded!")
+    # logging.warning("Plotting could not be loaded!")
     pass
 
 def __read_fits_spectrum(spectrum_filename):
