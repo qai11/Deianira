@@ -38,12 +38,13 @@ def create_cube(file, j_data, max_length):
     # for i in range(10,15):
     for i in range(94):#this should be 94 when running fully
         array_data = concatenated_data[0, i]
-        if array_data.shape[1] >= 2:  # Check if array has at least 2 columns
-            # Extract the first two columns
-            first_column = array_data[:, 0]
-            second_column = array_data[:, 1]
-            # Combine the first and second columns into a single array
-            combined_columns = np.column_stack((first_column, second_column)) 
-            column_list.append(combined_columns)
+        if array_data.shape[0] != 1:
+            if array_data.shape[1] >= 2:  # Check if array has at least 2 columns
+                # Extract the first two columns
+                first_column = array_data[:, 0]
+                second_column = array_data[:, 1]
+                # Combine the first and second columns into a single array
+                combined_columns = np.column_stack((first_column, second_column)) 
+                column_list.append(combined_columns)
             
     return column_list, arrays_with_names
