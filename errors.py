@@ -1,3 +1,11 @@
+"""
+Title: error.py
+Author: Ethan Bull
+Date: 04/10/24
+
+Description: This module adds errors to reduced flux values based on the original raw data.
+"""
+
 import matplotlib.pyplot as plt
 import numpy as np
 import scipy as sp
