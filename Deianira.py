@@ -7,7 +7,7 @@ Description: This is the main control file for running the modules of
 Deianira. It opens the data, creates the cube, merges the orders, applies
 barcentric correction, and creates the fits files for iSpec use.
 """
-#%%
+
 from astropy.io import fits
 from astropy.io import ascii
 import numpy as np
@@ -29,39 +29,34 @@ from order_merge import order_merge
 from open_mats import open_mats
 from vector import vector
 from continuum import continuum
+from errors import add_err_to_fits
 
 warnings.filterwarnings("ignore")
-#%%
-# current_path = os.path.dirname(os.path.abspath(__file__))
 
-'''For opening the data and showing the arrangement of the headers'''
 start=time.time()
-#Define stars to reduce as list of strings
-# star_name = ['hd_69123']
-# if star_name == None:
-#     star_name = input('Enter the name of the star: ')
-
-#Checks if the reduced data path is already defined    
-# reduced_data = '/home/users/ebu36/data/ASTR690/MEGARA/REDUCED_DATA_EXOPLANETS/'
-reduced_data = '/home/users/ebu36/data/ASTR211_2024/reduced_data/'
-if reduced_data == None:
-    reduced_data = input('Enter the path to the reduced data: ')
-
-#Checks if the post reduced data path is already defined
-# post_reduced_data = '/home/users/ebu36/data/ASTR690/SAUCE/echelle_fits/SAUCE_stars/'
-post_reduced_data = '/home/users/ebu36/data/ASTR211_2024/deianira_files/'
-if post_reduced_data == None:
-    post_reduced_data = input('Enter the path to the reduced data: ')
-
 
 def run_deianira(star_name):
-    reduced_data = '/home/users/ebu36/data/ASTR211_2024/reduced_data/'
-    post_reduced_data = '/home/users/ebu36/data/ASTR211_2024/deianira_files/'
+    raw_data = '/home/users/ebu36/data/ASTR211_2024/RAW_DATA/' #raw HERCULES fits files
+    reduced_data = '/home/users/ebu36/data/ASTR211_2024/reduced_data/' #MEGARA matlab files
+    post_reduced_data = '/home/users/ebu36/data/ASTR211_2024/deianira_files/' #Deianira fits files
     star_start = time.time()
     data_path = reduced_data + star_name + '/'
 
     if not os.path.exists(data_path):
+        print(ValueError(f'The star {star_name} does not have reduced MEGARA data at {data_path}. Please check the path and try again.'))
         return None
+    # Find all the raw files for error calculation later
+    raw_files = glob.glob(raw_data + '**/' + '*.fit*')
+    
+    # set up dataframe to track star name and location of each raw file. This may take some time, if there are many files.
+    census = pd.DataFrame(columns=['star_name', 'file_name', 'file_loc'])
+    for i, file in enumerate(raw_files):
+        with fits.open(file) as hdul:
+            star_name_raw = hdul[0].header['OBJECT']
+        census = pd.concat([census,pd.DataFrame({'star_name': star_name_raw, 'file_name': file[file.rindex('/')+1:], 'file_loc': file}, index = [0])], ignore_index=True)
+        if (i+1)%10 == 0:
+            print(f'{i+1}/{len(raw_files)} raw files added to census.')
+
     # Find all files in the path that match the pattern *_reduced.fits
     file_pattern = data_path + 'J*.mat'
     reduced_files = glob.glob(file_pattern)
@@ -121,26 +116,33 @@ def run_deianira(star_name):
         except:
             print(f'Problem creating the fits files for {file}.')
             continue
+    # add error to fits files
+    '''Add error to fits files'''
+    try:
+        add_err_to_fits(star_name, census, post_reduced_data)
+    except:
+        print(f'Problem adding error to fits files for {star_name}.')
 
     star_end = time.time()
     print(f'It took {star_end-star_start} seconds to run {star_name}.')
 
-# run_deianira(star_name[0], reduced_data, post_reduced_data)
 #SAUCE
-star_list = ascii.read('/home/users/ebu36/data/ASTR690/SAUCE/code/setup_files/observing_list.csv')
-for i, name in enumerate(star_list['HD_ID']):
-    star_list['HD_ID'][i] = ' '.join(str(name).split()).lower().replace(' ', '_')
+# star_list = ascii.read('/home/users/ebu36/data/ASTR690/SAUCE/code/setup_files/observing_list.csv')
+# for i, name in enumerate(star_list['HD_ID']):
+#     star_list['HD_ID'][i] = ' '.join(str(name).split()).lower().replace(' ', '_')
 
-stars = star_list['HD_ID']
-print(f'{len(stars)+1} stars to reduce.')
-stars = ['jupiter']
-
+# stars = star_list['HD_ID']
+# print(f'{len(stars)+1} stars to reduce.')
 
 #GBS
 # stars = ['HD_100407', 'HD_157244', 'HD_128620', 'HD_128621', 'HD_160691', 'HD_209100', 'HD_146233', 'HD_188887',
 #             'HD_220572', 'HD_189319', 'HD_201891', 'HD_220009', 'HD_102870', 'HD_149661', 'HD_140538', 'HD_168723', 'HD_131977']
 # stars = [x.upper() for x in star_list]
 # stars = ['moon']
+
+stars = ['hd_202772'] #Must be list of strings
+if type(stars) != list:
+    raise ValueError('names of stars to reduce must be a list of string(s).')
 try:
     pool = Pool(os.cpu_count()-1)
     pool.map(run_deianira, stars)
