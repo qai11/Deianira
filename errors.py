@@ -127,7 +127,7 @@ def add_err_to_fits(star, census, reduced_files_loc):
             with fits.open(reduced_files_loc + star.upper() + '/' + file + 's') as hdul:
                 hdul[1].data = new_table_hdu.data
                 hdul.writeto(reduced_files_loc + star.upper() + '/' + file + 's', overwrite=True)
-        return error
+    return error
         # plt.figure()
         # plt.plot(errors)
         # plt.plot(errors_c)
