@@ -35,10 +35,10 @@ warnings.filterwarnings("ignore")
 
 start=time.time()
 
-def run_deianira(star_name):
-    raw_data = '/home/users/ebu36/data/ASTR211_2024/RAW_DATA/' #raw HERCULES fits files
-    reduced_data = '/home/users/ebu36/data/ASTR211_2024/reduced_data/' #MEGARA matlab files
-    post_reduced_data = '/home/users/ebu36/data/ASTR211_2024/deianira_files/' #Deianira fits files
+def run_deianira(star_name, census):
+    raw_data = '/media/vela/CCD486/' #raw HERCULES fits files
+    reduced_data = '/home/astronomer/Desktop/QuickLook_Tools/quick_megara/reduced_data/' #MEGARA matlab files
+    post_reduced_data = '/home/astronomer/Desktop/QuickLook_Tools/quick_megara/deianira_data/' #Deianira fits files
     star_start = time.time()
     data_path = reduced_data + star_name + '/'
 
@@ -56,6 +56,8 @@ def run_deianira(star_name):
         census = pd.concat([census,pd.DataFrame({'star_name': star_name_raw, 'file_name': file[file.rindex('/')+1:], 'file_loc': file}, index = [0])], ignore_index=True)
         if (i+1)%10 == 0:
             print(f'{i+1}/{len(raw_files)} raw files added to census.')
+        elif i==len(raw_files):
+            print('Census completed.')
 
     # Find all files in the path that match the pattern *_reduced.fits
     file_pattern = data_path + 'J*.mat'
@@ -140,7 +142,7 @@ def run_deianira(star_name):
 # stars = [x.upper() for x in star_list]
 # stars = ['moon']
 
-stars = ['hd_202772'] #Must be list of strings
+stars = ['hd_123456'] #Must be list of strings
 if type(stars) != list:
     raise ValueError('names of stars to reduce must be a list of string(s).')
 try:
