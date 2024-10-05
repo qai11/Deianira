@@ -35,7 +35,7 @@ warnings.filterwarnings("ignore")
 
 start=time.time()
 
-def run_deianira(star_name, census):
+def run_deianira(star_name):
     raw_data = '/media/vela/CCD486/' #raw HERCULES fits files
     reduced_data = '/home/astronomer/Desktop/QuickLook_Tools/quick_megara/reduced_data/' #MEGARA matlab files
     post_reduced_data = '/home/astronomer/Desktop/QuickLook_Tools/quick_megara/deianira_data/' #Deianira fits files
@@ -142,7 +142,7 @@ def run_deianira(star_name, census):
 # stars = [x.upper() for x in star_list]
 # stars = ['moon']
 
-stars = ['hd_123456'] #Must be list of strings
+stars = ['hd_190422'] #Must be list of strings
 if type(stars) != list:
     raise ValueError('names of stars to reduce must be a list of string(s).')
 try:
