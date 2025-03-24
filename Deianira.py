@@ -36,11 +36,13 @@ warnings.filterwarnings("ignore")
 start=time.time()
 
 def run_deianira(star_name):
-    raw_data = '/home/astronomer/Desktop/QuickLook_Tools/quick_megara/raw_data/' #raw HERCULES fits files
-    reduced_data = '/home/astronomer/Desktop/QuickLook_Tools/quick_megara/reduced_data/' #MEGARA matlab files
-    post_reduced_data = '/home/astronomer/Desktop/QuickLook_Tools/quick_megara/deianira_data/' #Deianira fits files
+    raw_data = '/home/users/ebu36/data/ASTR211_2024/RAW_DATA/' #raw HERCULES fits files
+    reduced_data = '/home/users/ebu36/data/ASTR211_2024/reduced_data/' #MEGARA matlab files
+    post_reduced_data = '/home/users/ebu36/data/ASTR211_2024/deianira_files/' #Deianira fits files
     star_start = time.time()
     data_path = reduced_data + star_name + '/'
+    if not os.path.exists(post_reduced_data):
+        os.makedirs(post_reduced_data)
 
     if not os.path.exists(data_path):
         print(ValueError(f'The star {star_name} does not have reduced MEGARA data at {data_path}. Please check the path and try again.'))
@@ -142,7 +144,7 @@ def run_deianira(star_name):
 # stars = [x.upper() for x in star_list]
 # stars = ['moon']
 
-stars = ['hd_18894'] #Must be list of strings
+stars = ['hd_35877', 'hd_93486'] #Must be list of strings
 if type(stars) != list:
     raise ValueError('names of stars to reduce must be a list of string(s).')
 try:
