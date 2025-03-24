@@ -99,7 +99,7 @@ def run_deianira(star_name):
         
         try:
             '''Attempt to continuum fit'''
-            norm_orders = continuum(wavelength_vector, old_orders, smooth_values, min_value)
+            norm_orders = continuum(wavelength_vector, old_orders, smooth_values, min_value) #It is known that this procedure does not handel emission well at all...
         except:
             print(f'Problem fitting the continuum for {file}.')
             continue
