@@ -36,11 +36,15 @@ warnings.filterwarnings("ignore")
 start=time.time()
 
 def run_deianira(star_name):
-    raw_data = '/home/users/ebu36/data/ASTR211_2024/RAW_DATA/' #raw HERCULES fits files
-    reduced_data = '/home/users/ebu36/data/ASTR211_2024/reduced_data/' #MEGARA matlab files
-    post_reduced_data = '/home/users/ebu36/data/ASTR211_2024/deianira_files/' #Deianira fits files
+    raw_data = '/home/users/ebu36/data/ASTR690/MEGARA/RAW_DATA_EXOPLANETS/' #raw HERCULES fits files
+    reduced_data = '/home/users/ebu36/data/ASTR690/MEGARA/REDUCED_DATA_EXOPLANETS/' #MEGARA matlab files
+    post_reduced_data = '/home/users/ebu36/data/tellurics_workshop/deianira_files/' #Deianira fits files
     star_start = time.time()
     data_path = reduced_data + star_name + '/'
+    min_wave=None #None for default, set to int for angstroms
+    max_wave=11000 #None for default, set to int for angstroms
+    
+    
     if not os.path.exists(post_reduced_data):
         os.makedirs(post_reduced_data)
 
@@ -81,7 +85,7 @@ def run_deianira(star_name):
         
         try:
             '''Move to wavelength vector'''
-            column_list, wavelength_vector = vector(column_list)
+            column_list, wavelength_vector = vector(column_list, min_wave = min_wave, max_wave = max_wave)
         except:
             print(f'Problem creating the wavelength vector for {file}.')
             continue
@@ -144,7 +148,7 @@ def run_deianira(star_name):
 # stars = [x.upper() for x in star_list]
 # stars = ['moon']
 
-stars = ['hd_35877', 'hd_93486'] #Must be list of strings
+stars = ['hd_160691'] #Must be list of strings
 if type(stars) != list:
     raise ValueError('names of stars to reduce must be a list of string(s).')
 try:

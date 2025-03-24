@@ -9,11 +9,13 @@ Description: Moves the orders into a single wavelength vector.
 import numpy as np
 import matplotlib.pyplot as plt
 
-def vector(column_list):
+def vector(column_list, min_wave = None, max_wave = None):
     #chop off end orders to simplify life :)))
     removed = []
-    min_wave = 4200
-    max_wave = 7200
+    if min_wave is None:
+        min_wave = 4200
+    if max_wave is None:
+        max_wave = 7200
     for i, order in enumerate(column_list):
         if any(order[:,0] < min_wave) or any(order[:,0] > max_wave):
             removed.append(i)
