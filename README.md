@@ -1,5 +1,5 @@
 # Deianira
-Deianira is an attempt to fix the broken bits of MEGARA in a more generalised way, that works for all HERCULES data.
+Deianira is an attempt to generalise the "post-reduction" bits of MEGARA, so that it that works for all HERCULES data.
 
 ## Usage of Deianira
 
